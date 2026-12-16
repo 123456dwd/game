@@ -11,6 +11,83 @@ const roundTitle = document.getElementById("round-title");
 const roundKicker = document.getElementById("round-kicker");
 const pauseMenu = document.getElementById("pause-menu");
 const pauseButton = document.getElementById("pause-button");
+const armory = document.getElementById("armory");
+const weaponGrid = document.getElementById("weapon-grid");
+const armoryNotice = document.getElementById("armory-notice");
+
+const weapons = [
+  {
+    id: "pulse",
+    name: "Pulse Kit",
+    type: "BALANCED",
+    description: "Reliable energy blade and a steady plasma shot.",
+    price: 0,
+    meleeDamage: 11,
+    meleeCooldown: 30,
+    blastDamage: 8,
+    blastCooldown: 48,
+    blastSpeed: 9,
+    blastKnockback: 6,
+    color: "#35e6ff",
+  },
+  {
+    id: "titan",
+    name: "Titan Edge",
+    type: "HEAVY",
+    description: "Slower swings, crushing hits, and heavier blasts.",
+    price: 100,
+    meleeDamage: 17,
+    meleeCooldown: 42,
+    blastDamage: 13,
+    blastCooldown: 64,
+    blastSpeed: 7,
+    blastKnockback: 9,
+    color: "#ffb84d",
+  },
+  {
+    id: "viper",
+    name: "Viper Drive",
+    type: "RAPID",
+    description: "Fast attacks and quick shots with lighter impact.",
+    price: 160,
+    meleeDamage: 8,
+    meleeCooldown: 19,
+    blastDamage: 5,
+    blastCooldown: 28,
+    blastSpeed: 12,
+    blastKnockback: 4,
+    color: "#c27bff",
+  },
+];
+
+const saveKey = "neon-rivals-save";
+function loadSave() {
+  const saved = localStorage.getItem(saveKey);
+  if (!saved) return { credits: 120, ownedWeapons: ["pulse"], equippedWeapon: "pulse" };
+  try {
+    const data = JSON.parse(saved);
+    const ownedWeapons = Array.isArray(data.ownedWeapons)
+      ? [...new Set(data.ownedWeapons.filter((id) => weapons.some((weapon) => weapon.id === id)))]
+      : ["pulse"];
+    if (!ownedWeapons.includes("pulse")) ownedWeapons.push("pulse");
+    const equippedWeapon = ownedWeapons.includes(data.equippedWeapon) ? data.equippedWeapon : "pulse";
+    return {
+      credits: Number.isFinite(data.credits) && data.credits >= 0 ? data.credits : 0,
+      ownedWeapons,
+      equippedWeapon,
+    };
+  } catch (error) {
+    console.error("Could not read the saved loadout.", error);
+    return { credits: 120, ownedWeapons: ["pulse"], equippedWeapon: "pulse" };
+  }
+}
+
+const save = loadSave();
+function persistSave() {
+  localStorage.setItem(saveKey, JSON.stringify(save));
+  renderArmory();
+  document.getElementById("menu-credits").textContent = `${save.credits} CR`;
+}
 
 let mode = "pvp";
 let state = "menu";
@@ -27,7 +104,7 @@ let projectiles = [];
 const keys = {};
 window.addEventListener("keydown", (event) => {
   keys[event.key.toLowerCase()] = true;
-  if (event.key === "Enter" && state === "menu") startMatch();
+  if (event.key === "Enter" && state === "menu" && !armory.classList.contains("visible")) startMatch();
   if (event.key === "Escape") {
     if (state === "playing") pause();
     else if (state === "paused") resume();
@@ -44,9 +121,64 @@ document.querySelectorAll(".mode-button").forEach((button) => {
 });
 
 document.getElementById("start-button").addEventListener("click", startMatch);
+document.getElementById("armory-open").addEventListener("click", () => {
+  menu.classList.remove("visible");
+  armory.classList.add("visible");
+  armoryNotice.textContent = "";
+  renderArmory();
+});
+document.getElementById("armory-back").addEventListener("click", () => {
+  armory.classList.remove("visible");
+  menu.classList.add("visible");
+});
+weaponGrid.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-weapon]");
+  if (!button) return;
+  const weapon = weapons.find((item) => item.id === button.dataset.weapon);
+  if (!weapon) return;
+
+  if (!save.ownedWeapons.includes(weapon.id)) {
+    if (save.credits < weapon.price) {
+      armoryNotice.textContent = "Not enough credits. Win more rounds to earn some.";
+      return;
+    }
+    save.credits -= weapon.price;
+    save.ownedWeapons.push(weapon.id);
+  }
+  save.equippedWeapon = weapon.id;
+  armoryNotice.textContent = `${weapon.name} equipped for your next match.`;
+  persistSave();
+});
 pauseButton.addEventListener("click", pause);
 document.getElementById("resume-button").addEventListener("click", resume);
 document.getElementById("quit-button").addEventListener("click", () => showMenu());
+
+function renderArmory() {
+  const creditDisplay = document.getElementById("armory-credits");
+  if (!creditDisplay) return;
+  creditDisplay.textContent = String(save.credits);
+  weaponGrid.innerHTML = weapons.map((weapon) => {
+    const owned = save.ownedWeapons.includes(weapon.id);
+    const equipped = save.equippedWeapon === weapon.id;
+    const action = equipped
+      ? '<button class="weapon-action equipped-action" disabled>EQUIPPED</button>'
+      : `<button class="weapon-action" data-weapon="${weapon.id}">${owned ? "EQUIP" : `BUY · ${weapon.price} CR`}</button>`;
+    return `
+      <article class="weapon-card${equipped ? " equipped" : ""}">
+        <p class="weapon-type">${weapon.type}</p>
+        <h3>${weapon.name}</h3>
+        <p class="weapon-description">${weapon.description}</p>
+        <div class="weapon-stats">
+          <span>MELEE <strong>${weapon.meleeDamage}</strong></span>
+          <span>BLAST <strong>${weapon.blastDamage}</strong></span>
+          <span>RATE <strong>${Math.round(60 / weapon.meleeCooldown)}/s</strong></span>
+        </div>
+        ${action}
+      </article>`;
+  }).join("");
+}
+
+document.getElementById("menu-credits").textContent = `${save.credits} CR`;
 
 const platforms = [
   { x: 0, y: 458, w: 960, h: 82 },
@@ -67,6 +199,7 @@ function makeFighter(index) {
     facing: index === 0 ? 1 : -1,
     color: index === 0 ? "#35e6ff" : "#ff2b78",
     dark: index === 0 ? "#176ab6" : "#9c174f",
+    weaponId: save.equippedWeapon,
     health: 100,
     grounded: false,
     attacking: 0,
@@ -89,6 +222,7 @@ function startMatch() {
 
 function showMenu() {
   state = "menu";
+  armory.classList.remove("visible");
   pauseMenu.classList.remove("visible");
   pauseButton.classList.remove("visible");
   menu.classList.add("visible");
@@ -187,29 +321,33 @@ function updateFighter(fighter, dt) {
   }
 
   if (keys[melee] && fighter.attackCooldown <= 0) {
+    const weapon = weapons.find((item) => item.id === fighter.weaponId);
     fighter.attacking = 12;
-    fighter.attackCooldown = 30;
+    fighter.attackCooldown = weapon.meleeCooldown;
     const hitX = fighter.x + (fighter.facing > 0 ? fighter.w : -34);
     const hitBox = { x: hitX, y: fighter.y + 12, w: 34, h: 44 };
     const opponent = fighters[1 - i];
     if (rectsOverlap(hitBox, opponent) && opponent.invincible <= 0) {
-      damage(opponent, 11, fighter.facing * 8, -3);
+      damage(opponent, weapon.meleeDamage, fighter.facing * 8, -3);
     } else {
       addParticles(hitX + (fighter.facing > 0 ? 30 : 4), fighter.y + 34, fighter.color, 4, 2);
     }
   }
 
   if (keys[blast] && fighter.blastCooldown <= 0) {
-    fighter.blastCooldown = 48;
+    const weapon = weapons.find((item) => item.id === fighter.weaponId);
+    fighter.blastCooldown = weapon.blastCooldown;
     projectiles.push({
       x: fighter.x + fighter.w / 2 + fighter.facing * 25,
       y: fighter.y + 32,
-      vx: fighter.facing * 9,
+      vx: fighter.facing * weapon.blastSpeed,
       vy: 0,
       w: 18,
       h: 10,
       owner: i,
-      color: fighter.color,
+      color: weapon.color,
+      damage: weapon.blastDamage,
+      knockback: weapon.blastKnockback,
       life: 110,
     });
   }
@@ -265,9 +403,11 @@ function damage(fighter, amount, knockX, knockY) {
 function endRound(winner) {
   if (state !== "playing") return;
   scores[winner]++;
+  save.credits += 50;
+  persistSave();
   state = "ended";
   roundOverlay.classList.add("visible");
-  roundKicker.textContent = scores[winner] >= 2 ? "MATCH POINT" : `PLAYER ${winner + 1} WINS`;
+  roundKicker.textContent = `PLAYER ${winner + 1} WINS · +50 CREDITS`;
   roundTitle.textContent = scores[winner] >= 2 ? "VICTORY!" : "K.O.";
   setTimeout(() => {
     roundOverlay.classList.remove("visible");
@@ -289,7 +429,7 @@ function updateProjectiles(dt) {
       if (fighter.id !== projectile.owner &&
           rectsOverlap(projectile, fighter) &&
           fighter.invincible <= 0) {
-        damage(fighter, 8, Math.sign(projectile.vx) * 6, -2);
+        damage(fighter, projectile.damage, Math.sign(projectile.vx) * projectile.knockback, -2);
         addParticles(projectile.x, projectile.y, projectile.color, 10, 5);
         projectile.life = 0;
       }
@@ -437,7 +577,7 @@ function drawHUD() {
     const left = i === 0;
     const x = left ? 30 : W - 330;
     ctx.fillStyle = "rgba(5,8,16,.82)";
-    ctx.fillRect(x, 28, 300, 66);
+    ctx.fillRect(x, 28, 300, 76);
     ctx.fillStyle = fighters[i].color;
     ctx.fillRect(x, 28, 8, 66);
     ctx.textAlign = left ? "left" : "right";
@@ -457,6 +597,10 @@ function drawHUD() {
     hpGradient.addColorStop(1, fighters[i].color);
     ctx.fillStyle = hpGradient;
     ctx.fillRect(x + 24, 62, hp, 17);
+    ctx.textAlign = left ? "left" : "right";
+    ctx.font = "700 10px Rajdhani, sans-serif";
+    ctx.fillStyle = weapons.find((weapon) => weapon.id === fighters[i].weaponId).color;
+    ctx.fillText(weapons.find((weapon) => weapon.id === fighters[i].weaponId).name.toUpperCase(), left ? x + 24 : x + 276, 98);
   }
 
   ctx.textAlign = "center";

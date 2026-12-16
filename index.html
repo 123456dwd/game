@@ -27,9 +27,26 @@
           </button>
         </div>
         <button id="start-button" class="start-button">START MATCH <span>↵</span></button>
+        <button id="armory-open" class="armory-open">OPEN ARMORY <span id="menu-credits">120 CR</span></button>
         <div class="controls">
           <div><strong>P1</strong><span><kbd>A</kbd><kbd>D</kbd> move <kbd>W</kbd> jump</span><span><kbd>F</kbd> blade <kbd>G</kbd> blast</span></div>
           <div><strong>P2</strong><span><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> jump</span><span><kbd>K</kbd> blade <kbd>L</kbd> blast</span></div>
+        </div>
+      </section>
+
+      <section id="armory" class="overlay armory">
+        <div class="armory-header">
+          <div>
+            <p class="eyebrow">LOADOUT / MARKET</p>
+            <h2>ARMORY</h2>
+          </div>
+          <div class="credit-balance"><span>CREDITS</span><strong id="armory-credits">120</strong></div>
+        </div>
+        <div id="weapon-grid" class="weapon-grid"></div>
+        <p class="armory-hint">Win rounds to earn credits. Equipped weapons are used by both fighters.</p>
+        <div class="armory-footer">
+          <p id="armory-notice" aria-live="polite"></p>
+          <button id="armory-back" class="text-button">← BACK TO MENU</button>
         </div>
       </section>
 

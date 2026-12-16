@@ -141,6 +141,132 @@ h1 span { color: var(--pink); }
   opacity: .7;
 }
 
+.armory-open {
+  margin-top: 9px;
+  border: 0;
+  background: transparent;
+  color: #aab8ca;
+  font-family: "Rajdhani", sans-serif;
+  font-size: clamp(11px, 1.3vw, 14px);
+  font-weight: 700;
+  letter-spacing: .12em;
+  cursor: pointer;
+}
+.armory-open:hover { color: var(--cyan); }
+.armory-open span { margin-left: 8px; color: var(--cyan); }
+
+.armory {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 38px);
+  background:
+    linear-gradient(90deg, rgba(255,43,120,.08) 1px, transparent 1px),
+    linear-gradient(rgba(53,230,255,.05) 1px, transparent 1px),
+    radial-gradient(circle at 50% 46%, rgba(35,64,99,.9), rgba(5,8,16,.98) 72%);
+  background-size: 54px 54px, 54px 54px, auto;
+}
+.armory.visible { display: flex; }
+.armory-header, .armory-footer {
+  width: min(760px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.armory-header { margin-bottom: 16px; }
+.armory-header .eyebrow { margin: 0 0 2px; font-size: 10px; }
+.armory-header h2 {
+  margin: 0;
+  font-family: "Black Ops One", Impact, sans-serif;
+  font-size: clamp(28px, 4vw, 42px);
+  letter-spacing: .08em;
+}
+.credit-balance {
+  display: grid;
+  justify-items: end;
+  color: #91a1b7;
+  font-size: 11px;
+  letter-spacing: .14em;
+}
+.credit-balance strong {
+  color: var(--cyan);
+  font-family: "Black Ops One", Impact, sans-serif;
+  font-size: clamp(20px, 3vw, 28px);
+  letter-spacing: .02em;
+}
+.weapon-grid {
+  width: min(760px, 100%);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.weapon-card {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(12px, 2vw, 18px);
+  border: 1px solid rgba(255,255,255,.13);
+  background: rgba(8,12,23,.9);
+}
+.weapon-card.equipped {
+  border-color: var(--cyan);
+  box-shadow: inset 0 3px 0 var(--cyan), 0 0 22px rgba(53,230,255,.08);
+}
+.weapon-type {
+  margin: 0 0 8px;
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+.weapon-card h3 {
+  margin: 0;
+  color: white;
+  font-family: "Black Ops One", Impact, sans-serif;
+  font-size: clamp(16px, 2.2vw, 21px);
+  font-weight: 400;
+}
+.weapon-description {
+  min-height: 33px;
+  margin: 6px 0 12px;
+  color: #9aa8bb;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.weapon-stats {
+  display: flex;
+  justify-content: space-between;
+  margin: auto 0 12px;
+  color: #8290a4;
+  font-size: 10px;
+}
+.weapon-stats strong { color: #e8f4ff; }
+.weapon-action {
+  width: 100%;
+  min-height: 34px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: #111a2b;
+  color: white;
+  font: 700 11px "Rajdhani", sans-serif;
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+.weapon-action:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+.weapon-action:disabled { color: var(--cyan); opacity: .78; cursor: default; }
+.weapon-action.equipped-action { border-color: rgba(53,230,255,.45); }
+.armory-hint {
+  margin: 12px 0 8px;
+  color: #8794a8;
+  font-size: 11px;
+  text-align: center;
+}
+.armory-footer { min-height: 24px; }
+.armory-footer p {
+  margin: 0;
+  color: var(--cyan);
+  font-size: 12px;
+}
+
 .controls {
   display: flex;
   gap: clamp(20px, 5vw, 70px);
@@ -226,4 +352,13 @@ kbd {
   font-weight: 700;
   letter-spacing: .12em;
   cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .weapon-grid { gap: 6px; }
+  .weapon-card { min-height: 196px; padding: 9px; }
+  .weapon-description { font-size: 10px; }
+  .weapon-stats { gap: 4px; font-size: 8px; }
+  .weapon-action { font-size: 9px; }
+  .armory-hint { font-size: 9px; }
 }
