@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEON RIVALS</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas id="game" width="960" height="540" aria-label="Neon Rivals fighting game"></canvas>
+
+      <section id="menu" class="overlay menu visible">
+        <div class="brand">
+          <p class="eyebrow">LOCAL ARENA</p>
+          <h1>NEON <span>RIVALS</span></h1>
+        </div>
+        <div class="mode-card">
+          <button class="mode-button selected" data-mode="pvp">
+            <span class="mode-icon">2P</span>
+            <span><strong>DUEL</strong><small>Player vs Player</small></span>
+          </button>
+          <button class="mode-button" data-mode="bot">
+            <span class="mode-icon">CPU</span>
+            <span><strong>VERSUS BOT</strong><small>Player vs AI</small></span>
+          </button>
+        </div>
+        <button id="start-button" class="start-button">START MATCH <span>↵</span></button>
+        <div class="controls">
+          <div><strong>P1</strong><span><kbd>A</kbd><kbd>D</kbd> move <kbd>W</kbd> jump</span><span><kbd>F</kbd> blade <kbd>G</kbd> blast</span></div>
+          <div><strong>P2</strong><span><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> jump</span><span><kbd>K</kbd> blade <kbd>L</kbd> blast</span></div>
+        </div>
+      </section>
+
+      <section id="round-overlay" class="overlay round-overlay">
+        <p id="round-kicker">ROUND 1</p>
+        <h2 id="round-title">FIGHT!</h2>
+      </section>
+
+      <button id="pause-button" class="pause-button" aria-label="Pause game">Ⅱ</button>
+      <section id="pause-menu" class="overlay pause-menu">
+        <h2>PAUSED</h2>
+        <button id="resume-button" class="start-button">RESUME <span>ESC</span></button>
+        <button id="quit-button" class="text-button">QUIT MATCH</button>
+      </section>
+    </main>
+
+    <script src="game.js"></script>
+  </body>
+</html>
