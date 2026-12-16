@@ -26,14 +26,14 @@ let projectiles = [];
 
 const keys = {};
 window.addEventListener("keydown", (event) => {
-  keys[event.key.toLower] = true;
+  keys[event.key.toLowerCase()] = true;
   if (event.key === "Enter" && state === "menu") startMatch();
   if (event.key === "Escape") {
     if (state === "playing") pause();
     else if (state === "paused") resume();
   }
 });
-window.addEventListener("keyup", (event) => keys[event.key.toLower] = false);
+window.addEventListener("keyup", (event) => keys[event.key.toLowerCase()] = false);
 
 document.querySelectorAll(".mode-button").forEach((button) => {
   button.addEventListener("click", () => {
